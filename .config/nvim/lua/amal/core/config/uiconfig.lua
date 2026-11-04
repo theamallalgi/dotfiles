@@ -45,3 +45,5 @@ vim.api.nvim_set_hl(0, "RunnerNormal", { bg = "#191324", fg = "#c0c9c3" })
 vim.api.nvim_set_hl(0, "RunnerError", { bg = palette.maroon, fg = palette.red })
 vim.api.nvim_set_hl(0, "RunnerWarn", { bg = palette.umber, fg = palette.yellow })
 vim.api.nvim_set_hl(0, "RunnerHint", { bg = palette.indigo, fg = palette.blue })
+
+vim.api.nvim_set_hl(0, "LspInlayHint", { fg = "#5f3c81", bg = "NONE" })
