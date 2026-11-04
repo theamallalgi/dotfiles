@@ -82,14 +82,20 @@ end, { desc = "Toggle wrap" })
 
 -- toggle inlay hints
 set("n", "<leader>uh", function()
-    local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
-    vim.lsp.inlay_hint.enable(not enabled, { bufnr = 0 })
+	local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = 0 })
+	vim.lsp.inlay_hint.enable(not enabled, { bufnr = 0 })
 end, { desc = "Toggle inlay hints" })
 
 -- runner module
+local runner = require("amal.core.lib.runner")
+
 vim.keymap.set("n", "<leader>cr", function()
-	require("amal.core.lib.runner").run()
+	runner.run()
 end, { desc = "Run the current buffer" })
+
+vim.keymap.set("n", "<leader>cR", function()
+	runner.run({ terminal = true })
+end, { desc = "Run the current buffer interactively" })
 
 -- misc
 set("n", "<leader>mx", "<cmd>!chmod +x %<CR>", { silent = true, desc = "Make file executable" })
