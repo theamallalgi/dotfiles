@@ -11,6 +11,7 @@ hl.bind(mainMod .. " + E", exec(fileManager))
 hl.bind(mainMod .. " + B", exec("/usr/bin/helium-browser"))
 -- hl.bind("ALT + Space", exec("vicinae toggle"))
 hl.bind("ALT + Space", exec("qs ipc call launcher toggle"))
+hl.bind(mainMod .. " + T", exec("qs ipc call todo toggle"))
 hl.bind(mainMod .. " + O", exec("obsidian"))
 -- hl.bind(mainMod .. " + space", exec("rofi -show drun || pkill rofi"))
 

@@ -2,6 +2,7 @@
 -- see https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 
 -- ignore maximize requests from all apps. you'll probably like this.
+---@diagnostic disable-next-line: unused-local
 local suppressMaximizeRule = hl.window_rule({
 	name = "suppress-maximize-events",
 	match = { class = ".*" },
@@ -53,21 +54,28 @@ hl.window_rule({ match = { class = "^(chromium-browser)$" }, float = true }) -- 
 hl.window_rule({ match = { class = "^(tui-float)$" }, float = true }) -- float impala window
 hl.window_rule({ match = { class = "^(sublime_text)$" }, float = true }) -- float sublime text
 hl.window_rule({ match = { class = "^(io.mgba.mGBA)$" }, float = true }) -- float mgba
+hl.window_rule({ match = { class = "md.obsidian.Obsidian" }, float = true }) -- float obsidian
 
 hl.window_rule({ -- floats sign in / log in and other dialogs on helium browser
 	match = { initial_title = "Untitled - Helium" },
 	float = true,
 	center = true,
-  -- min_size = { 480, 320 },
+	-- min_size = { 480, 320 },
 	-- max_size = { 900, 800 },
-  max_size = { 960, 720 },
+	max_size = { 960, 720 },
 })
 
 hl.window_rule({ -- floats the bitwarden popup
 	match = { initial_title = "_crx_nngceckbapebfimnlniiiahkandclblb" },
 	float = true,
 	center = true,
-  max_size = { 480, 820 },
+	max_size = { 480, 820 },
+})
+
+hl.window_rule({ -- custom dimentions for localsend
+	match = { class = "localsend" },
+	float = true,
+	size = { 800, 690 },
 })
 
 -- hyprland-run windowrule
