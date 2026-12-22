@@ -25,11 +25,11 @@ return {
 				appearance = { nerd_font_variant = "mono" },
 				completion = {
 					documentation = { auto_show = true },
-					menu = { border = "none" },
+					-- menu = { border = "none" },
 				},
-				signature = {
-					window = { border = "none" },
-				},
+				-- signature = {
+					-- window = { border = "none" },
+				-- },
 				sources = { default = { "lsp", "path", "buffer" } },
 				fuzzy = { implementation = "prefer_rust_with_warning" },
 			})

@@ -22,8 +22,9 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 -- custom hi grps
 ---@diagnostic disable-next-line: unused-local
-local palette = require("core.palette")
+local palette = require("zitchdog.colors").setup()
 
--- vim.api.nvim_set_hl(0, "IndentBlanklineChar", { fg = "#00323f" })
-vim.api.nvim_set_hl(0, "FloatTitle", { fg = "#c0c9c3", bg = "#051177", bold = true })
-vim.api.nvim_set_hl(0, "FloatFooter", { fg = "#abb2bf", bg = "#0D0910" })
+-- vim.api.nvim_set_hl(0, "FloatTitle", { fg = "#c0c9c3", bg = "#051177", bold = true })
+-- vim.api.nvim_set_hl(0, "FloatFooter", { fg = "#abb2bf", bg = "#0D0910" })
+-- vim.api.nvim_set_hl(0, "@punctuation.delimiter", { fg = "#abb2bf" })
+-- vim.api.nvim_set_hl(0, "@punctuation.delimiter", { fg = palette.slate })

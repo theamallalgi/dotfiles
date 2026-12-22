@@ -10,7 +10,7 @@ return {
 				},
 				indent = {
 					char = "|", -- use '|' for indentation character
-					highlight = "IndentBlanklineChar",
+					-- highlight = "IndentBlanklineChar",
 				},
 			})
 		end,
