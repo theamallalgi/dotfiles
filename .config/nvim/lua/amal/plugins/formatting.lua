@@ -33,7 +33,7 @@ return {
 		-- 	conform.format({ lsp_fallback = true, async = false, timeout_ms = 1000 })
 		-- end, { desc = "Format file or range (in visual mode)" })
 		vim.keymap.set({ "n", "v" }, "<leader>fs", function()
-			require("conform").format({ lsp_fallback = true, async = false, timeout_ms = 1000 })
+			require("conform").format({ lsp_format = "fallback", async = false, timeout_ms = 1000 })
 		end, { desc = "Format Buffer/Selection" })
 	end,
 }

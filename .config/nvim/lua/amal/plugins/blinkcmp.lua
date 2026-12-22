@@ -10,6 +10,9 @@ return {
 		},
 		config = function()
 			require("luasnip.loaders.from_vscode").lazy_load()
+			require("luasnip.loaders.from_lua").load({ -- load custom snippets
+				paths = vim.fn.stdpath("config") .. "/lua/amal/plugins/snippets",
+			})
 			-- Blink.cmp configuration
 			require("blink.cmp").setup({
 				fuzzy = {
@@ -38,6 +41,19 @@ return {
 								{ "kind" },
 								{ "source_name" },
 							},
+							-- components = {
+							-- 	kind_icon = {
+							-- 		text = function(ctx)
+							-- 			if ctx.kind == "Keyword" then
+							-- 				return "󰌆"
+							-- 			elseif ctx.kind == "Snippet" then
+							-- 				return "󰅴"
+							-- 			end
+							--
+							-- 			return ctx.kind_icon
+							-- 		end,
+							-- 	},
+							-- },
 						},
 					},
 					documentation = {

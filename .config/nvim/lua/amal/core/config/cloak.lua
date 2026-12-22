@@ -28,9 +28,8 @@ local keys = table.concat({
 	"webhook[-_]?secret",
 }, "|")
 
--- file glob -> value pattern. \zs starts the concealed span (the value only).
--- Globs are precompiled with vim.glob (native Lua glob matching, no VimL
--- glob2regpat/match round-trip) since apply() runs on every keystroke.
+-- File glob -> value pattern.
+-- \zs starts the concealed span (the value only).
 local rules = vim
 	.iter({
 		{ files = { "*.env*", "*.vars*", "*.tfvars*", ".envrc" }, pattern = [[\v\c\=\zs.*$]] },
@@ -54,6 +53,7 @@ local rules = vim
 
 local function patterns_for(name)
 	local base = vim.fs.basename(name)
+
 	return vim
 		.iter(rules)
 		:filter(function(rule)
@@ -67,30 +67,41 @@ local function patterns_for(name)
 		:totable()
 end
 
--- Build the overlay string: `cloak_length` chars of `cloak_char` (or the full
--- span length if unset), padded with spaces so it still fully overlays a
--- longer real span (overlay virt_text only covers its own width).
+-- Build the overlay string.
 local function overlay_text(span_len)
 	local target = cloak_length or span_len
 	local core = cloak_char:rep(math.max(0, target))
+
 	return core .. (" "):rep(math.max(0, span_len - #core))
 end
 
 local enabled = true
 
 local function apply(bufnr)
+	bufnr = bufnr == 0 and vim.api.nvim_get_current_buf() or bufnr
+
+	-- A deferred callback may outlive its buffer.
+	if not vim.api.nvim_buf_is_valid(bufnr) or not vim.api.nvim_buf_is_loaded(bufnr) then
+		return
+	end
+
 	vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
+
 	if not enabled then
 		return
 	end
+
 	local pats = patterns_for(vim.api.nvim_buf_get_name(bufnr))
 	if #pats == 0 then
 		return
 	end
+
 	local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+
 	for i, line in ipairs(lines) do
 		for _, pat in ipairs(pats) do
 			local _, start_col, end_col = unpack(vim.fn.matchstrpos(line, pat))
+
 			if start_col ~= -1 and end_col > start_col then
 				vim.api.nvim_buf_set_extmark(bufnr, namespace, i - 1, start_col, {
 					virt_text = { { overlay_text(end_col - start_col), "Comment" } },
@@ -101,19 +112,52 @@ local function apply(bufnr)
 	end
 end
 
--- Debounced: avoids a full buffer rescan on every single keystroke in insert
--- mode, only reapplies 50ms after typing pauses.
-local _cloak_timer = nil
-vim.api.nvim_create_autocmd({ "BufWinEnter", "BufReadPost", "BufEnter", "TextChanged", "TextChangedI" }, {
+-- Debounced per-buffer updates.
+local _cloak_timers = {}
+
+local function cancel_timer(bufnr)
+	local timer = _cloak_timers[bufnr]
+
+	if timer then
+		timer:stop()
+		timer:close()
+		_cloak_timers[bufnr] = nil
+	end
+end
+
+vim.api.nvim_create_autocmd({
+	"BufWinEnter",
+	"BufReadPost",
+	"BufEnter",
+	"TextChanged",
+	"TextChangedI",
+	"BufWipeout",
+}, {
 	callback = function(ev)
-		if _cloak_timer then
-			_cloak_timer:stop()
-			_cloak_timer:close()
+		local bufnr = ev.buf
+
+		-- Clean up pending timers when a buffer is destroyed.
+		if ev.event == "BufWipeout" then
+			cancel_timer(bufnr)
+			return
 		end
-		_cloak_timer = vim.defer_fn(function()
-			_cloak_timer = nil
-			apply(ev.buf)
+
+		cancel_timer(bufnr)
+
+		local timer
+		timer = vim.defer_fn(function()
+			if _cloak_timers[bufnr] ~= timer then
+				return
+			end
+
+			_cloak_timers[bufnr] = nil
+
+			if vim.api.nvim_buf_is_valid(bufnr) and vim.api.nvim_buf_is_loaded(bufnr) then
+				apply(bufnr)
+			end
 		end, 50)
+
+		_cloak_timers[bufnr] = timer
 	end,
 })
 

@@ -28,10 +28,11 @@ return {
 			},
 			layout = { preset = "telescope" },
 			sources = {
-				files = { layout = { preset = "vertical" } },
-				grep = { layout = { preset = "vertical" } },
+				files = { hidden = true, exclude = { ".git" }, layout = { preset = "vertical" } },
+				grep = { hidden = true, exclude = { ".git" }, layout = { preset = "vertical" } },
 				recent = { layout = { preset = "select" } },
 				buffers = { layout = { preset = "vscode" } },
+				help = { layout = { preset = "vertical" } },
 			},
 			layouts = {
 				vertical = {
@@ -60,52 +61,16 @@ return {
 								if not picker then
 									return
 								end
-
 								local items = picker:selected({ fallback = true })
 								if not items or #items == 0 then
-									local cur = picker:current()
-									items = cur and { cur } or {}
+									local current = picker:current()
+									items = current and { current } or {}
 								end
-
-								local harpoon = require("harpoon")
-								local list = harpoon:list()
-								local root = list.config.get_root_dir()
-								local Path = require("plenary.path")
-								local existing = {}
-								for _, item in ipairs(list.items) do
-									if item and item.value then
-										existing[item.value] = true
-									end
-								end
-
-								local added, skipped = 0, 0
-								for _, item in ipairs(items) do
-									local path = item.file or item.text
-									if path then
-										if not Path:new(path):is_absolute() then
-											path = vim.fs.joinpath(vim.loop.cwd(), path)
-										end
-										local relative = Path:new(path):make_relative(root)
-										if vim.fn.filereadable(path) == 1 and not existing[relative] then
-											list:add(list.config.create_list_item(list.config, relative))
-											existing[relative] = true
-											added = added + 1
-										else
-											skipped = skipped + 1
-										end
-									end
-								end
-
 								picker:close()
 								vim.schedule(function()
-									vim.notify(
-										("Harpoon: added %d file%s%s"):format(
-											added,
-											added == 1 and "" or "s",
-											skipped > 0 and (" (" .. skipped .. " skipped)") or ""
-										),
-										vim.log.levels.INFO
-									)
+									local harpoon = require("amal.core.lib.harpoon")
+									local added, skipped = harpoon.add_files(items)
+									harpoon.notify_result(added, skipped)
 								end)
 							end,
 							mode = { "i", "n" },

@@ -11,6 +11,7 @@ return {
 			require("zitchdog").load({
 				variant = "grape", -- "grape" | "pine": the default colorscheme variant
 				transparent_bg = true, -- boolean: toggles a transparent background
+        clean_mode = true, -- boolean: toggles clean mode
 				-- disable_cursorline = true, -- boolean: hides CursorLine highlight by matching it to bg
 				-- italic_comments = false, -- boolean: toggles italic comments
 				-- fg = nil, -- string?: override the base foreground (defaults to the variant's white)

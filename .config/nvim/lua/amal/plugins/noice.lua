@@ -14,6 +14,13 @@ return {
 				inc_rename = true,
 				lsp_doc_border = true,
 			},
+			format = {
+				lsp_progress_done = {
+					{ "󰄬 ", hl_group = "NoiceLspProgressSpinner" },
+					{ "{data.progress.title} ", hl_group = "NoiceLspProgressTitle" },
+					{ "{data.progress.client} ", hl_group = "NoiceLspProgressClient" },
+				},
+			},
 
 			notify = { enabled = false },
 
