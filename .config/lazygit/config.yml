@@ -21,16 +21,16 @@ gui:
       - '#8443e3'
     searchingActiveBorderColor:
       - '#18c6cd'
-  authorColors:
-    '*': '#6ebad7'
-    'Amal Lalgi': '#e49068'
-  branchColors:
-    'main': '#46cda8'
-    'master': '#46cda8'
-    'develop': '#65aae3'
-    'feat/*': '#e49068'
-    'fix/*': '#e4374b'
-    'chore/*': '#937b99'
+    authorColors:
+      '*': '#6ebad7'
+      'Amal Lalgi': '#e49068'
+    branchColorPatterns:
+      '^main(/|$)': '#46cda8'
+      '^master(/|$)': '#46cda8'
+      '^develop(/|$)': '#65aae3'
+      '^feat/\*(/|$)': '#e49068'
+      '^fix/\*(/|$)': '#e4374b'
+      '^chore/\*(/|$)': '#937b99'
   nerdFontsVersion: '3'
   border: single # single / double / block / bold / hidden / rounded (d)
   mouseEvents: true
@@ -55,11 +55,12 @@ git:
     showWholeGraph: false
   allBranchesLogCmds:
     - 'git log --graph --all --color=always --abbrev-commit --decorate --date=relative --pretty=medium'
-  pagers:
+  diffRenderers:
     - colorArg: always
       # useConfig: false
-      pager: "delta --paging=never 2>/dev/null || cat"
-  skipHookPrefix: WIP
+      command: "delta --paging=never 2>/dev/null || cat"
+  skipHookPrefixes:
+    - WIP
   autoFetch: true
   autoRefresh: true
   branchLogCmd: 'git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --'
