@@ -15,27 +15,51 @@ PopupWindow {
   property date todayDate: new Date()
   property bool open: false
 
-  // colors: all from Theme
-  readonly property color bgMain: Theme.panelBg
-  readonly property color edge: Theme.panelEdge
-  readonly property color txt: Theme.textMain
-  readonly property color dim: Theme.textDim
-  readonly property color dim2: Theme.textDim2
-  readonly property color accent: Theme.red
+  // ---------- colors: edit here ----------
+  // panel
+  readonly property color panelTop: "#000024"
+  readonly property color panelBottom: "#001C5B"
+  readonly property color panelBorder: panelBottom
+
+  // button: idle
+  readonly property color btnBg: "#00003D"
+  readonly property color btnFg: "#abb2bf"
+  readonly property color btnBorder: btnBg
+  // button: hover
+  readonly property color btnBgHover: "#00005B"
+  readonly property color btnFgHover: "#ffffff"
+  readonly property color btnBorderHover: btnBgHover
+
+  // jump-to-today button (symbol only, same fill as the other buttons)
+  readonly property color resetFg: "#abb2bf"
+  readonly property color resetFgHover: "#ffffff"
+
+  // today marker (red)
+  readonly property color todayTop: "#ff4a4a"
+  readonly property color todayBottom: "#ff4a4a"
+  readonly property color todayFg: "#550000"
+
+  // text
+  readonly property color textFg: "#abb2bf"    // month name, days in this month
+  readonly property color titleFg: "#767eb8"   // year, weekday letters
+  readonly property color descFg: "#4C5593"    // days outside this month
+
+  // icons
+  readonly property string iconToday: "\udb81\udf65"
 
   // layout
-  readonly property int pad: 14
+  readonly property int pad: 16
   readonly property int gap: 10
-  readonly property int cellW: 30
-  readonly property int cellH: 28
-  readonly property int btnSize: 26
+  readonly property int cellW: 36
+  readonly property int cellH: 32
+  readonly property int btnSize: 30
   readonly property int panelBw: 3
   readonly property int bw: 2
   readonly property int offsetY: 10       // px between clock and popup
 
   // type
-  readonly property int textPt: 10
-  readonly property int smallPt: 9
+  readonly property int textPt: 11
+  readonly property int smallPt: 10
 
   // motion
   readonly property int openDelayMs: 350  // hover time before opening
@@ -145,19 +169,23 @@ PopupWindow {
 
     property string label: ""
     property int pt: root.textPt
+    // text colors can be overridden per button (the today button is red)
+    property color fg: root.btnFg
+    property color fgHover: root.btnFgHover
     signal clicked
 
     readonly property bool hot: area.containsMouse
 
-    color: Theme.btnBg
+    color: btn.hot ? root.btnBgHover : root.btnBg
 
     border {
       width: root.bw
-      color: btn.hot ? Theme.btnHi : Theme.btnBg
+      color: btn.hot ? root.btnBorderHover : root.btnBorder
     }
 
     scale: area.pressed ? 0.94 : 1
 
+    Behavior on color { Fade {} }
     Behavior on border.color { Fade {} }
     Behavior on scale {
       NumberAnimation {
@@ -171,7 +199,7 @@ PopupWindow {
 
       text: btn.label
 
-      color: btn.hot ? Theme.btnHi : Theme.btnFg
+      color: btn.hot ? btn.fgHover : btn.fg
 
       Behavior on color { Fade {} }
 
@@ -200,11 +228,14 @@ PopupWindow {
     width: parent.width
     height: parent.height
 
-    color: root.bgMain
+    gradient: Gradient {
+      GradientStop { position: 0.0; color: root.panelTop }
+      GradientStop { position: 1.0; color: root.panelBottom }
+    }
 
     border {
       width: root.panelBw
-      color: root.edge
+      color: root.panelBorder
     }
 
     // open / close motion: fade, rise and a slight scale from the top
@@ -260,7 +291,7 @@ PopupWindow {
 
       spacing: root.gap
 
-      // header: month, year and navigation
+      // header: month, year and navigation (previous, today, next)
       Item {
         width: parent.width
         height: root.btnSize
@@ -273,7 +304,7 @@ PopupWindow {
           Text {
             text: Qt.formatDate(root.currentDate, "MMMM")
 
-            color: root.txt
+            color: root.textFg
 
             font {
               family: Theme.font
@@ -286,7 +317,7 @@ PopupWindow {
           Text {
             text: Qt.formatDate(root.currentDate, "yyyy")
 
-            color: root.dim
+            color: root.titleFg
 
             font {
               family: Theme.font
@@ -308,17 +339,30 @@ PopupWindow {
             width: root.btnSize
             height: root.btnSize
 
-            label: "‹"
+            label: "\udb80\udd41"
             pt: root.textPt + 2
 
             onClicked: root.shiftMonth(-1)
+          }
+
+          // jump back to the current month
+          Btn {
+            width: root.btnSize
+            height: root.btnSize
+
+            label: root.iconToday
+            pt: root.textPt + 2
+            fg: root.resetFg
+            fgHover: root.resetFgHover
+
+            onClicked: root.reset()
           }
 
           Btn {
             width: root.btnSize
             height: root.btnSize
 
-            label: "›"
+            label: "\udb80\udd42"
             pt: root.textPt + 2
 
             onClicked: root.shiftMonth(1)
@@ -340,7 +384,7 @@ PopupWindow {
 
             text: modelData
 
-            color: root.dim
+            color: root.titleFg
 
             font {
               family: Theme.font
@@ -393,7 +437,12 @@ PopupWindow {
               width: root.cellH - 2
               height: width
 
-              color: cell.isToday ? root.accent : "transparent"
+              visible: cell.isToday
+
+              gradient: Gradient {
+                GradientStop { position: 0.0; color: root.todayTop }
+                GradientStop { position: 1.0; color: root.todayBottom }
+              }
             }
 
             Text {
@@ -402,10 +451,10 @@ PopupWindow {
               text: cell.modelData.getDate()
 
               color: cell.isToday
-                ? root.bgMain
+                ? root.todayFg
                 : cell.inMonth
-                  ? root.txt
-                  : root.dim2
+                  ? root.textFg
+                  : root.descFg
 
               font {
                 family: Theme.font
@@ -415,19 +464,6 @@ PopupWindow {
             }
           }
         }
-      }
-
-      // jump back to the current month
-      Btn {
-        anchors.horizontalCenter: parent.horizontalCenter
-
-        width: 80
-        height: root.btnSize
-
-        label: "TODAY"
-        pt: root.smallPt
-
-        onClicked: root.reset()
       }
     }
   }

@@ -14,7 +14,7 @@ Singleton {
   readonly property color grey1: "#828997"
   readonly property color purple: "#8543e4"
   readonly property color accent: "#8543e4"
-  readonly property color green: "#46cda8"
+  readonly property color green: "#47cd8e"
   readonly property color red: "#e4384c"
   readonly property color yellow: "#e09066"
 
@@ -35,8 +35,8 @@ Singleton {
   // state palettes: each state needs 3 shades (dark bg, light text, lighter hover)
   // pattern: Dark = background, Light = idle text, Pale = hover border + text
   readonly property color greenDark: "#0b1618"
-  readonly property color greenLight: "#46cda8"
-  readonly property color greenPale: "#46cda8"
+  readonly property color greenLight: "#47cd8e"
+  readonly property color greenPale: "#47cd8e"
 
   readonly property color yellowDark: "#331b17"
   readonly property color yellowLight: "#e09066"

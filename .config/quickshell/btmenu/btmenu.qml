@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import ".."
 import "../fx"
+import "../todo"
 
 PanelWindow {
   id: root
@@ -26,16 +27,70 @@ PanelWindow {
     : prime ? WlrKeyboardFocus.Exclusive
     : WlrKeyboardFocus.OnDemand
 
-  readonly property color bgMain: Theme.panelBg
-  readonly property color edge: Theme.panelEdge
-  readonly property color dim: Theme.textDim
-  readonly property color dim2: Theme.textDim2
+  // ---------- colors: edit here ----------
+  // panel
+  readonly property color panelTop: "#000024"        // base bg
+  readonly property color panelBottom: "#001C5B"
+  readonly property color panelBorder: panelBottom
 
+  // button and device row: idle
+  readonly property color btnBg: "#00003D"
+  readonly property color btnFg: "#abb2bf"
+  readonly property color btnBorder: btnBg
+  // button and device row: hover / focus
+  readonly property color btnBgHover: "#00005B"
+  readonly property color btnFgHover: "#ffffff"
+  readonly property color btnBorderHover: btnBgHover
+
+  // active (green): idle
+  readonly property color okTop: "#004d20"
+  readonly property color okBottom: "#081f19"
+  readonly property color okFg: "#47cd8e"
+  readonly property color okBorder: okBottom
+  // active (green): hover / focus
+  readonly property color okTopHover: "#146b38"
+  readonly property color okBottomHover: "#081f19"
+  readonly property color okFgHover: "#5CD797"
+  readonly property color okBorderHover: okBottomHover
+
+  // warning (orange): idle
+  readonly property color warnTop: "#1f0f0b"
+  readonly property color warnBottom: "#331b17"
+  readonly property color warnFg: "#e09066"
+  readonly property color warnBorder: warnBottom
+  // warning: hover / focus
+  readonly property color warnTopHover: "#1f0f0b"
+  readonly property color warnBottomHover: "#492621"
+  readonly property color warnFgHover: "#e49971"
+  readonly property color warnBorderHover: warnBottomHover
+
+  // error (red): idle
+  readonly property color badTop: "#550000"
+  readonly property color badBottom: "#710202"
+  readonly property color badFg: "#ff4a4a"
+  readonly property color badBorder: badBottom
+  // error: hover / focus
+  readonly property color badTopHover: "#550000"
+  readonly property color badBottomHover: "#850909"
+  readonly property color badFgHover: "#ff7777"
+  readonly property color badBorderHover: badBottomHover
+
+  // text
+  readonly property color titleFg: "#767eb8"         // section titles
+  readonly property color descFg: "#4C5593"          // scanning, empty list, key hints
+
+  // tone table: a tone NAME maps to its colors (same as control center)
+  //   top / bottom / fg / border     = idle
+  //   topF / bottomF / fgF / borderF = hovered or keyboard-focused
   readonly property var tones: ({
-    normal: { top: Theme.btnTop,  bg: Theme.btnBg,  fg: Theme.btnFg,  hi: Theme.btnHi },
-    ok:     { top: Theme.okTop,   bg: Theme.okBg,   fg: Theme.okFg,   hi: Theme.okHi },
-    warn:   { top: Theme.warnTop, bg: Theme.warnBg, fg: Theme.warnFg, hi: Theme.warnHi },
-    bad:    { top: Theme.badTop,  bg: Theme.badBg,  fg: Theme.badFg,  hi: Theme.badHi }
+    normal: { top: btnBg,   bottom: btnBg,      fg: btnFg,   border: btnBorder,
+              topF: btnBgHover,   bottomF: btnBgHover,    fgF: btnFgHover,   borderF: btnBorderHover },
+    ok:     { top: okTop,   bottom: okBottom,   fg: okFg,    border: okBorder,
+              topF: okTopHover,   bottomF: okBottomHover,   fgF: okFgHover,   borderF: okBorderHover },
+    warn:   { top: warnTop, bottom: warnBottom, fg: warnFg,  border: warnBorder,
+              topF: warnTopHover, bottomF: warnBottomHover, fgF: warnFgHover, borderF: warnBorderHover },
+    bad:    { top: badTop,  bottom: badBottom,  fg: badFg,   border: badBorder,
+              topF: badTopHover,  bottomF: badBottomHover,  fgF: badFgHover,  borderF: badBorderHover }
   })
 
   // ICONS: everything comes from here. Keys of iconByType are BlueZ icon names.
@@ -67,8 +122,8 @@ PanelWindow {
   readonly property int lineGap: 2
   readonly property int iconW: 22
   readonly property int maxRows: 6
-  readonly property int bw: 2
-  readonly property int panelBw: 3
+  readonly property int panelBw: TodoStyle.panelBorderW
+  readonly property int btnBw: 1
 
   // type
   readonly property int textPt: 11
@@ -76,7 +131,7 @@ PanelWindow {
   readonly property int iconPt: 12
 
   // motion
-  readonly property int animMs: 120
+  readonly property int animMs: TodoStyle.hoverMs
   readonly property int pressMs: 70
 
   // behavior
@@ -375,18 +430,17 @@ PanelWindow {
     readonly property bool focused: zid >= 0 && root.zone === zid && root.pos === slot
 
     readonly property var pal: root.tones[tone]
-    readonly property color fg: focused ? pal.hi : pal.fg
+    readonly property color fg: focused ? pal.fgF : pal.fg
     signal clicked
 
     implicitHeight: root.btnH
-    color: pal.bg
-    gradient: Gradient {
-      GradientStop { position: 0.0; color: box.pal.top; Behavior on color { Fade {} } }
-      GradientStop { position: 1.0; color: box.pal.bg;  Behavior on color { Fade {} } }
-    }
-    border { width: root.bw; color: focused ? pal.hi : pal.bg }
-    Behavior on color { Fade {} }
+    border.width: root.btnBw
+    border.color: focused ? pal.borderF : pal.border
     Behavior on border.color { Fade {} }
+    gradient: Gradient {
+      GradientStop { position: 0.0; color: box.focused ? box.pal.topF : box.pal.top; Behavior on color { Fade {} } }
+      GradientStop { position: 1.0; color: box.focused ? box.pal.bottomF : box.pal.bottom; Behavior on color { Fade {} } }
+    }
 
     scale: area.pressed ? pressScale : 1
     Behavior on scale { NumberAnimation { duration: root.pressMs; easing.type: Easing.OutCubic } }
@@ -476,7 +530,7 @@ PanelWindow {
   }
 
   component Head: Text {
-    color: root.dim
+    color: root.titleFg
     font { family: Theme.font; pointSize: root.headPt; bold: true; capitalization: Font.AllUppercase }
   }
 
@@ -484,11 +538,11 @@ PanelWindow {
     id: panel
     width: parent.width
     height: col.implicitHeight + root.pad * 2 + root.padBottomExtra
-    // color: root.bgMain
-    border { width: root.panelBw; color: root.edge }
+    radius: TodoStyle.panelRadius
+    border { width: root.panelBw; color: root.panelBorder }
     gradient: Gradient {
-      GradientStop { position: 0.0; color: "#021746" }
-      GradientStop { position: 1.0; color: "#011033" }
+      GradientStop { position: 0.0; color: root.panelTop }
+      GradientStop { position: 1.0; color: root.panelBottom }
     }
 
     Item {
@@ -599,7 +653,7 @@ PanelWindow {
             visible: root.scanning
             anchors.right: parent.right
             text: "Scanning..."
-            color: root.dim2
+            color: root.descFg
           }
         }
 
@@ -638,13 +692,13 @@ PanelWindow {
         Text {
           visible: root.rows.length === 0
           text: root.emptyText
-          color: root.dim2
+          color: root.descFg
           font { family: Theme.font; pointSize: root.textPt; bold: true }
         }
         Text {
           visible: root.rows.length > 0
           text: "ENTER connect   D disconnect   T trust   F forget"
-          color: root.dim2
+          color: root.descFg
           font { family: Theme.font; pointSize: root.textPt - 1; bold: true }
         }
       }
@@ -674,9 +728,10 @@ PanelWindow {
         visible: root.status !== ""
         width: parent.width
         height: statusText.implicitHeight + root.tileInset * 2
+        border { width: root.btnBw; color: root.tones[root.statusTone].border }
         gradient: Gradient {
           GradientStop { position: 0.0; color: root.tones[root.statusTone].top }
-          GradientStop { position: 1.0; color: root.tones[root.statusTone].bg }
+          GradientStop { position: 1.0; color: root.tones[root.statusTone].bottom }
         }
 
         Text {

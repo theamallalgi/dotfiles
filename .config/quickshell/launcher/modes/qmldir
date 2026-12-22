@@ -1,0 +1,8 @@
+Mode mode.qml
+AppsMode appsmode.qml
+FilesMode filesmode.qml
+CalcMode calcmode.qml
+ClipMode clipmode.qml
+KillMode killmode.qml
+TvMode tvmode.qml
+CmdMode cmdmode.qml

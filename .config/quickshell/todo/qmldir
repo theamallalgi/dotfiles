@@ -1,0 +1,5 @@
+singleton Todo todo.qml
+singleton TodoStyle style.qml
+singleton GitHub github.qml
+singleton Feed feed.qml
+TodoMenu todomenu.qml

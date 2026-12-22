@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import Quickshell.Services.Notifications
 import ".."
 
@@ -10,11 +11,29 @@ Scope {
   readonly property color edge: "#a1a3a8"
   readonly property color bg: "#001851"
   readonly property color text: "#c0c9c3"
-  readonly property color critEdge: "#e4384c"
-  readonly property color critBg: "#481219"
-  readonly property color critText: "#e4384c"
+  readonly property color critEdge: "#E83017"
+  readonly property color critBg: "#390E14"
+  readonly property color critText: "#E83017"
   readonly property color closeIdle: "#828997"
   readonly property color closeHot: "#e4465d"
+
+  // success (green) and warning (orange), tweak these to taste
+  readonly property color okEdge: "#4FB355"
+  readonly property color okBg: "#0b1618"
+  readonly property color okText: "#4FB355"
+  readonly property color okClose: "#2f7a4c"
+  readonly property color warnEdge: "#E97C12"
+  readonly property color warnBg: "#331016"
+  readonly property color warnText: "#E97C12"
+  readonly property color warnClose: "#653506"
+
+  // one entry per kind: edge, bg, text, close idle, close hover
+  readonly property var styles: ({
+    normal:  { edge: edge,     bg: bg,     text: text,     close: closeIdle,  hot: closeHot },
+    crit:    { edge: critEdge, bg: critBg, text: critText, close: "#9a2a36", hot: critText },
+    success: { edge: okEdge,   bg: okBg,   text: okText,   close: okClose,    hot: okText },
+    warning: { edge: warnEdge, bg: warnBg, text: warnText, close: warnClose,  hot: warnText }
+  })
 
   // timing (ms), from swaync: timeout 4, timeout-low 2, timeout-critical 6
   readonly property int lowMs: 2000
@@ -41,6 +60,7 @@ Scope {
 
   // type, from the swaync css
   readonly property string bodyFont: pick(["Michroma"])
+  // readonly property string bodyFont: pick(["Eurostile"])
   readonly property string titleFont: pick(["Microgramma D Extended"])
   readonly property int titlePx: 14
   readonly property int bodyPx: 12
@@ -72,6 +92,7 @@ Scope {
     visible: Store.server.trackedNotifications.values.length > 0
     anchors { top: true; bottom: true; right: true }
     exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay  // above fullscreen windows like mpv
     implicitWidth: root.winW
     color: "transparent"
 
@@ -92,8 +113,14 @@ Scope {
 
           required property var modelData
 
-          readonly property bool crit:
+          // critical urgency always wins, otherwise the x-kind hint picks the style:
+          // notify-send -h string:x-kind:success|warning
+          readonly property string kind:
             modelData.urgency === NotificationUrgency.Critical
+              ? "crit"
+              : ((modelData.hints && modelData.hints["x-kind"]) || "normal")
+
+          readonly property var s: root.styles[kind] || root.styles.normal
 
           property real slide: 0   // 0 = off screen on the right, 1 = in place
           property real space: 0   // 0 = takes no room, 1 = full height
@@ -181,7 +208,7 @@ Scope {
             opacity: slot.slide
 
             // outer color doubles as the 12px left edge and the 2px border
-            color: slot.crit ? root.critEdge : root.edge
+            color: slot.s.edge
 
             HoverHandler { id: hover }
 
@@ -194,7 +221,7 @@ Scope {
                 bottomMargin: root.border
               }
 
-              color: slot.crit ? root.critBg : root.bg
+              color: slot.s.bg
             }
 
             Column {
@@ -216,7 +243,7 @@ Scope {
                 width: parent.width - 22
 
                 text: slot.modelData.summary
-                color: slot.crit ? root.critText : root.text
+                color: slot.s.text
                 elide: Text.ElideRight
 
                 font {
@@ -233,7 +260,7 @@ Scope {
 
                 visible: text !== ""
                 text: slot.modelData.body
-                color: slot.crit ? root.critText : root.text
+                color: slot.s.text
                 wrapMode: Text.Wrap
                 maximumLineCount: 4
                 elide: Text.ElideRight
@@ -273,9 +300,7 @@ Scope {
                   height: 2
                   rotation: modelData
                   antialiasing: true
-                  color: closeBtn.hot
-                    ? (slot.crit ? root.critText : root.closeHot)
-                    : (slot.crit ? "#9a2a36" : root.closeIdle)
+                  color: closeBtn.hot ? slot.s.hot : slot.s.close
                   Behavior on color { Fade {} }
                 }
               }

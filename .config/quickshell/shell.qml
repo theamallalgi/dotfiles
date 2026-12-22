@@ -5,6 +5,8 @@ import "launcher"
 import "controlcenter"
 import "wifimenu"
 import "btmenu"
+import "osd"
+import "todo"
 
 ShellRoot {
   Bar {}
@@ -13,4 +15,7 @@ ShellRoot {
   ControlCenter {}
   WifiMenu {}
   BtMenu {}
+  Osd {}
+  Battery {}
+  TodoMenu {}
 }
