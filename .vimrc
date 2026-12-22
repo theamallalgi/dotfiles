@@ -19,6 +19,9 @@ call plug#end()
 
 " Core settings
 filetype plugin indent on
+let g:python_highlight_all = 1
+let g:markdown_fenced_languages = ['python', 'lua', 'vim', 'bash=sh', 'json', 'javascript']
+let g:vimsyn_embed = 'lP'
 syntax enable
 set mouse=a
 set clipboard+=unnamed
@@ -159,6 +162,10 @@ function! ToggleFileExplorer()
     endif
 endfunction
 
+function! StatuslineFlags() abort
+    return (&modified ? " \uf068" : '') . (&readonly ? " \uf023" : '')
+endfunction
+
 function! StatuslineTrailingSpaceWarning()
     if !exists('b:statusline_trailing_space_warning')
         if !&modifiable
@@ -178,8 +185,8 @@ endfunction
 function! StatuslineTabWarning()
     if !exists('b:statusline_tab_warning')
         if !&modifiable
-            let b:statusline_trailing_space_warning = ''
-            return b:statusline_trailing_space_warning
+            let b:statusline_tab_warning = ''
+            return b:statusline_tab_warning
         endif
         let has_leading_tabs = search('^\t\+', 'nw') != 0
         let has_leading_spaces = search('^ \+', 'nw') != 0
@@ -195,6 +202,14 @@ function! StatuslineTabWarning()
 endfunction
 
 " COLORSCHEME
+
+" Defined before `colorscheme` so the ColorScheme event fires on first load.
+" Linking to theme groups keeps both variants correct, no hard-coded hex.
+augroup zitchdogExtras
+    autocmd!
+    autocmd ColorScheme * highlight link TrailingSpace ColorColumn
+    autocmd ColorScheme * highlight link YankFlash IncSearch
+augroup END
 
 set termguicolors
 let g:zitchdog_style = 'grape'
@@ -222,8 +237,7 @@ set statusline+=%#WarningMsg#
 set statusline+=%{&paste?'[PASTE]':''}
 set statusline+=%#lualine_b_normal#
 set statusline+=\ %F
-set statusline+=%{&modified?'\ \uf068':''}
-set statusline+=%{&readonly?'\ \uf023':''}
+set statusline+=%{StatuslineFlags()}
 set statusline+=%=
 set statusline+=%=
 set statusline+=%#lualine_c_normal#
@@ -357,7 +371,7 @@ nnoremap <C-k> <C-w>k
 nnoremap <C-l> <C-w>l
 
 " Window resize
-nnoremap <silent> <M-h> <C-w>
+nnoremap <silent> <M-h> <C-w><
 nnoremap <silent> <M-l> <C-w>>
 nnoremap <silent> <M-j> <C-W>-
 nnoremap <silent> <M-k> <C-W>+
@@ -509,23 +523,19 @@ augroup check_mixed_tabs
         \ | let &statusline=&statusline
 augroup END
 
-" Highlight trailing spaces
-highlight TrailingSpace ctermbg=NONE guibg=#201638
-
+" Highlight trailing spaces (TrailingSpace is linked in zitchdogExtras above)
 augroup trailing_space
     autocmd!
     autocmd BufEnter * if &buftype == '' | call matchadd('TrailingSpace', '\s\+$') | endif
 augroup END
 
-" Highlight on yank
-highlight IncSearch guibg=#e4384c guifg=#331b17
-
+" Highlight on yank (YankFlash is linked in zitchdogExtras above)
 augroup highlight_yank
     autocmd!
     autocmd TextYankPost * silent! call s:FlashYankedText()
 augroup END
 
 function! s:FlashYankedText() abort
-    let g:_yankMatchId = matchadd('IncSearch', ".\\%>'\\[\\_.*\\%<']..")
+    let g:_yankMatchId = matchadd('YankFlash', ".\\%>'\\[\\_.*\\%<']..")
     call timer_start(300, {-> matchdelete(g:_yankMatchId)})
 endfunction

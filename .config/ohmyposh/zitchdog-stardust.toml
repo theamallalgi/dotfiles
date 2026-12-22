@@ -1,4 +1,4 @@
-# Oh my Posh - Zitchdog Prompt
+# Oh my posh - Zitchdog Prompt
 
 # console_title_template = 'Terminal ({{ .Shell }})'
 version = 3
@@ -34,7 +34,7 @@ final_space = true
       style = 'folder'
 
   [[blocks.segments]]
-    template = ' ({{ .HEAD }}{{ if or (.Working.Changed) (.Staging.Changed) }} *{{ end }}{{ if .Working.Untracked }}%{{ end }}{{ if .Working.Deleted }}-{{ end }}{{ if .Working.Added }}+{{ end }}{{ if gt .Behind 0 }} ↓{{ end }}{{ if gt .Ahead 0 }} ↑{{ end }})'
+    template = '  ({{ .HEAD }}{{ if or (.Working.Changed) (.Staging.Changed) }} *{{ end }}{{ if .Working.Untracked }}%{{ end }}{{ if .Working.Deleted }}-{{ end }}{{ if .Working.Added }}+{{ end }}{{ if gt .Behind 0 }} ↓{{ end }}{{ if gt .Ahead 0 }} ↑{{ end }})'
     foreground = 'cyan'
     background = 'transparent'
     type = 'git'

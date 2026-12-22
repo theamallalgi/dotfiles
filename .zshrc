@@ -2,14 +2,15 @@
 # NOTE: plugins are cloned into ~/.zsh/ - see the plugins section
 
 # Environment Variables
-export PATH="$HOME/.local/bin:$PATH"                 # prepend local user bin to PATH
-export TMUX_CONF="$HOME/.config/tmux/tmux.conf"      # tmux config file location
-export RIPGREP_CONFIG_PATH="$HOME/.config/rg/config" # ripgrep config file location
-export KITTY_LISTEN_ON=unix:/tmp/mykitty             # kitty terminal remote control socket
-export SUDO_EDITOR=nvim                              # set neovim as the sudo editor
-export VISUAL=nvim                                   # visual editor (used by tools that open a full-screen editor)
-export EDITOR=nvim                                   # default editor (used by tools that just need a line/file editor)
-export BAT_THEME="Solarized (dark)"                            # setup default bat theme
+export PATH="$HOME/.local/bin:$PATH"                  # prepend local user bin to PATH
+export TMUX_CONF="$HOME/.config/tmux/tmux.conf"       # tmux config file location
+export RIPGREP_CONFIG_PATH="$HOME/.config/rg/config"  # ripgrep config file location
+export PATH="$HOME/.local/share/nvim/mason/bin:$PATH" # append mason installs to path
+export KITTY_LISTEN_ON=unix:/tmp/mykitty              # kitty terminal remote control socket
+export SUDO_EDITOR=nvim                               # set neovim as the sudo editor
+export VISUAL=nvim                                    # visual editor (used by tools that open a full-screen editor)
+export EDITOR=nvim                                    # default editor (used by tools that just need a line/file editor)
+export BAT_THEME="Solarized (dark)"                   # setup default bat theme
 # export MANPAGER="sh -c 'col -bx | bat -l man -p'"  # use bat pager to color less/man pages
 
 # Custom Location Variables
@@ -37,19 +38,20 @@ HISTSIZE=99999
 SAVEHIST=99999
 
 # NOTE: vi mode in zsh, you end up asking for more and install bloat.
-bindkey -v  # enable vi mode (don't)
+bindkey -v # enable vi mode (don't)
 # bindkey -e # enable emacs mode (default)
 
 function zle-keymap-select { # change cursor color on vi mode change
   if [[ $KEYMAP == vicmd ]]; then
     printf '\e]12;#e49068\a'
   else
-    printf '\e]12;#f6ceff\a'
+    # printf '\e]12;#f6ceff\a'
+    printf '\e]12;#c0c9c3\a'
   fi
 }
 
 function zle-line-init {
-  printf '\e]12;#f6ceff\a'
+  printf '\e]12;#c0c9c3\a'
 }
 
 zle -N zle-keymap-select
@@ -99,6 +101,7 @@ alias lt="eza --no-filesize --tree --color=always --icons=never --group-director
 alias ll="eza --no-filesize --color=always --icons=never --group-directories-first --width 1"
 alias ld="eza --only-dirs"
 alias lf="eza --only-files"
+alias sl="ls"
 
 # Git Aliases
 # alias gc="git clone"                                                                                 # clones a git repo
@@ -111,7 +114,7 @@ alias gg="lazygit"                                                              
 alias gl="git log --all --graph --pretty=format:'%C(magenta)%h %C(white)%an  %ar%C(auto)  %D%n%s%n'" # fancier git log
 
 # Global Aliases
-alias -g C='| wl-copy'         # copy output to clipboard
+alias -g C='2>&1 | wl-copy'    # copy output to clipboard
 alias -g J='| jq'              # pipe to jq
 alias -g L='| less'            # pipe to pager (less)
 alias -g NE='2>/dev/null'      # redirect stderr to /dev/null
@@ -127,15 +130,16 @@ alias vt="NVIM_APPNAME=nvim-test nvim"
 # alias vimf='vim $(fzf --preview='bat')'
 
 # Keybindings
-bindkey ' ' magic-space     # expands history expressions like !! or !$ when you press space
+bindkey ' ' magic-space # expands history expressions like !! or !$ when you press space
 bindkey -s '^f' 'tmux new-session -A -s sessionizer ~/dotfiles/scripts/tmux/sessionizer\n'
+bindkey -s '^p' 'bash ~/dotfiles/scripts/series.sh\n'
 # bindkey -s '^L' 'clear\n' # fix tmux clear screen issue
 
-autoload -Uz edit-command-line   # open the current command in your $EDITOR
+autoload -Uz edit-command-line # open the current command in your $EDITOR
 zle -N edit-command-line
 bindkey '^X^E' edit-command-line # INFO: press ctrl+x followed by ctrl+e to trigger
 
-autoload -Uz zmv            # use advanced batch rename/move
+autoload -Uz zmv # use advanced batch rename/move
 # zmv '(*).log' '$1.txt'    # rename .log to .txt
 # zmv -w '*.log' '*.txt'    # same thing, simpler syntax
 # zmv -n '(*).log' '$1.txt' # dry run (preview changes)
@@ -152,44 +156,44 @@ function help() { bash -c 'help "$@"' _ "$@"; }
 # functions listen on the same event without overwriting each other, so
 # each one below can be added, removed, or reordered independently.
 function auto_venv() { # auto-activate python virtual environments
-	if [[ -n "$VIRTUAL_ENV" && "$PWD" != *"${VIRTUAL_ENV:h}"* ]]; then
-		deactivate
-	fi
-	[[ -n "$VIRTUAL_ENV" ]] && return
-	local dir="$PWD"
-	while [[ "$dir" != "/" ]]; do
-		if [[ -f "$dir/.venv/bin/activate" ]]; then
+  if [[ -n "$VIRTUAL_ENV" && "$PWD" != *"${VIRTUAL_ENV:h}"* ]]; then
+    deactivate
+  fi
+  [[ -n "$VIRTUAL_ENV" ]] && return
+  local dir="$PWD"
+  while [[ "$dir" != "/" ]]; do
+    if [[ -f "$dir/.venv/bin/activate" ]]; then
       # shellcheck source=/dev/null
-			source "$dir/.venv/bin/activate"
-			return
-		fi
-		dir="${dir:h}"
-	done
+      source "$dir/.venv/bin/activate"
+      return
+    fi
+    dir="${dir:h}"
+  done
 }
 function auto_nix() { # auto-load nix development shells
-	# if we're already in a nix develop shell, do nothing
-	[[ -n "$IN_NIX_SHELL" ]] && return
-	# walk up to find a flake
-	local dir="$PWD"
-	while [[ "$dir" != "/" ]]; do
-		if [[ -f "$dir/flake.nix" ]]; then
-			# if this project already has .envrc, just allow it (you can remove this if you prefer)
-			if [[ ! -f "$dir/.envrc" ]]; then
-				# create .envrc that loads the dev env (fast, no interactive shell)
-				cat >"$dir/.envrc" <<'EOF'
+  # if we're already in a nix develop shell, do nothing
+  [[ -n "$IN_NIX_SHELL" ]] && return
+  # walk up to find a flake
+  local dir="$PWD"
+  while [[ "$dir" != "/" ]]; do
+    if [[ -f "$dir/flake.nix" ]]; then
+      # if this project already has .envrc, just allow it (you can remove this if you prefer)
+      if [[ ! -f "$dir/.envrc" ]]; then
+        # create .envrc that loads the dev env (fast, no interactive shell)
+        cat >"$dir/.envrc" <<'EOF'
 # autogenerated: load flake dev environment
 eval "$(nix print-dev-env)"
 EOF
-				command direnv allow "$dir" >/dev/null 2>&1
-			fi
-			command direnv reload >/dev/null 2>&1
-			return
-		fi
-		dir="${dir:h}"
-	done
+        command direnv allow "$dir" >/dev/null 2>&1
+      fi
+      command direnv reload >/dev/null 2>&1
+      return
+    fi
+    dir="${dir:h}"
+  done
 }
 function auto_nvm() { # auto-use correct node version with nvm
-	[[ -f .nvmrc ]] && nvm use
+  [[ -f .nvmrc ]] && nvm use
 }
 # add-zsh-hook registers a function against a hook event (here: chpwd)
 # without clobbering any other function already registered on it
@@ -211,8 +215,8 @@ zstyle ':vcs_info:git:*' actionformats ' %F{cyan}(%b|%a%u%c)%f'
 # (git status refresh, window title) lives in this one function since
 # defining precmd() again elsewhere would replace this one, not add to it
 precmd() {
-	vcs_info               # refresh git status options (zsh uses vcs_info instead of __git_ps1)
-	print -Pn "\e]0;%1~\a" # set terminal window title to current directory, trimmed to 1 level
+  vcs_info               # refresh git status options (zsh uses vcs_info instead of __git_ps1)
+  print -Pn "\e]0;%1~\a" # set terminal window title to current directory, trimmed to 1 level
 }
 
 # NOTE: in zsh, %~ automatically trims path. %1~ shows only last directory (like PROMPT_DIRTRIM=1)
@@ -226,17 +230,17 @@ PROMPT="$PROMPT%(?.%F{green}.%F{red}) : %f" # green : if success, red : if failu
 PROMPT="$PROMPT%F{green}"                   # default green text
 
 # NOTE: if using oh-my-posh or starship, they will override the custom PROMPT set above.
-eval "$(oh-my-posh init zsh --config "$HOME/.config/ohmyposh/zitchdog.toml")"   # oh my posh
+eval "$(oh-my-posh init zsh --config "$HOME/.config/ohmyposh/zitchdog.toml")" # oh my posh
 # eval "$(oh-my-posh init zsh --config $HOME/.config/ohmyposh/blue.toml)"     # oh my posh
 # eval "$(starship init zsh)"                                                 # initialize starship
 
 # less / man page colors
-export LESS_TERMCAP_mb=$'\e[1;38;5;197m'          # blinking (rarely used) -> red
-export LESS_TERMCAP_md=$'\e[1;38;5;135m'          # bold headings -> purple
+export LESS_TERMCAP_mb=$'\e[1;38;5;197m' # blinking (rarely used) -> red
+export LESS_TERMCAP_md=$'\e[1;38;5;135m' # bold headings -> purple
 export LESS_TERMCAP_me=$'\e[0m'
-export LESS_TERMCAP_so=$'\e[1;48;5;63;38;5;230m'  # search/highlight -> cream on blue
+export LESS_TERMCAP_so=$'\e[1;48;5;63;38;5;230m' # search/highlight -> cream on blue
 export LESS_TERMCAP_se=$'\e[0m'
-export LESS_TERMCAP_us=$'\e[1;38;5;36m'           # underlined text -> teal
+export LESS_TERMCAP_us=$'\e[1;38;5;36m' # underlined text -> teal
 export LESS_TERMCAP_ue=$'\e[0m'
 export GROFF_NO_SGR=1
 
@@ -244,43 +248,43 @@ export GROFF_NO_SGR=1
 mcd() { mkdir -p -- "$1" && cd -- "$1" || return; } # mcd: makes new dir and jumps inside
 
 colorBar() { # INFO: call `colorBar`: output a color-strip
-	local colors=(
-		"\e[48;5;135m"
-		"\e[48;5;63m"
-		"\e[48;5;172m"
-		"\e[48;5;197m"
-		"\e[48;5;36m"
-		"\e[48;5;33m"
-	)
-	local reset="\e[0m"
-	local bar=""
-	local segment="  "
-	for color in "${colors[@]}"; do
-		bar+="${color}${segment}"
-	done
-	echo -e "${bar}${reset}"
-	echo ''
+  local colors=(
+    "\e[48;5;135m"
+    "\e[48;5;63m"
+    "\e[48;5;172m"
+    "\e[48;5;197m"
+    "\e[48;5;36m"
+    "\e[48;5;33m"
+  )
+  local reset="\e[0m"
+  local bar=""
+  local segment="  "
+  for color in "${colors[@]}"; do
+    bar+="${color}${segment}"
+  done
+  echo -e "${bar}${reset}"
+  echo ''
 }
 
 p() { # INFO: call `p command; p ls`: add padding before and after output
-	# NOTE: does NOT work with aliases, keep it that way, cuz eval is a seq-risk
-	echo ''
-	"$@"
-	echo ''
+  # NOTE: does NOT work with aliases, keep it that way, cuz eval is a seq-risk
+  echo ''
+  "$@"
+  echo ''
 }
 
 function up() { cd "$(printf '%0.s../' $(seq 1 "$1"))" || return; } # call `up n; up 3`; go back n number of folders
 # up() { cd $(printf '%0.s../' $(seq 1 $1)); }
 
 rgs() { # search through files using ripgrep with (ctrl + g)
-	rg --color=always --line-number --no-heading --smart-case "${1:-.}" |
-		fzf --ansi \
-			--delimiter : \
-			--preview 'bat --color=always -n --highlight-line {2} {1}' \
-			--preview-window 'right:60%:+{2}-5:border-rounded' \
-			--bind 'change:reload:rg --color=always --line-number --no-heading --smart-case {q} || true' \
-			--bind 'enter:become(nvim {1} +{2})'
-			# --preview 'bat --theme=base16 --color=always -n --highlight-line {2} {1}' \
+  rg --color=always --line-number --no-heading --smart-case "${1:-.}" |
+    fzf --ansi \
+      --delimiter : \
+      --preview 'bat --color=always -n --highlight-line {2} {1}' \
+      --preview-window 'right:60%:+{2}-5:border-rounded' \
+      --bind 'change:reload:rg --color=always --line-number --no-heading --smart-case {q} || true' \
+      --bind 'enter:become(nvim {1} +{2})'
+  # --preview 'bat --theme=base16 --color=always -n --highlight-line {2} {1}' \
 }
 
 # add empty line before prompt(s)
@@ -297,11 +301,11 @@ rgs() { # search through files using ripgrep with (ctrl + g)
 
 # Plugins
 # shellcheck source=/dev/null
-source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh         # autosuggestions (completions)
+source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh # autosuggestions (completions)
 # shellcheck source=/dev/null
 source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh # syntax highlighting
 # shellcheck disable=SC2034
-ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets)                        # highlight main and bracket matching
+ZSH_HIGHLIGHT_HIGHLIGHTERS=(main brackets) # highlight main and bracket matching
 
 # NOTE: Instructions to install plugins from above:
 # mkdir -p ~/.zsh
@@ -328,4 +332,4 @@ eval "$(fzf --zsh)"       # fzf key bindings and fuzzy completion for zsh
 
 # Startup
 # colorscript -e blocks1 # displays a random colorscript on startup
-colorBar                 # display the colorstrip on startup
+colorBar # display the colorstrip on startup
