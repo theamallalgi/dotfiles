@@ -1,90 +1,98 @@
 # ~/.config/git/config
 
-[user]
-  name = Amal Lalgi
-  email = amallalgi2487@gmail.com
-  signingkey = CD6D09CCCC982BD938345D3F2C0EB18405556A1E
-
-[core]
-  compression = 9
-  whitespace = error
-  preloadindex = true
-  pager = "if [ ! -z \"$(which diff-so-fancy)\" ]; then diff-so-fancy | less --tabs=4 -RFX; else less; fi"
-
 [advice]
   addEmptyPathspec = false
   pushNonFastForward = false
   statusHints = false
 
-[status]
-  branch = true
-  showStash = true
-  showUntrackedFiles = all
+[branch]
+  sort = -committerdate
+
+[color "branch"]
+  current = magenta
+  local = default
+  plain = blue
+  remote = yellow
+  upstream = green
+
+[color "decorate"]
+  branch = blue
+  HEAD = red
+  remoteBranch = magenta
+  tag = yellow
+
+[color "diff"]
+  context = white
+  frag = magenta
+  meta = black bold
+  old = red
+  whitespace = yellow reverse
+
+[commit]
+  gpgSign = true
+  verbose = true
+
+[core]
+  compression = 9
+  pager = "if [ ! -z \"$(which diff-so-fancy)\" ]; then diff-so-fancy | less --tabs=4 -RFX; else less; fi"
+  preloadindex = true
 
 [diff]
   context = 3
-  renames = copies
   interHunkContext = 10
-
-[pager]
-  diff = diff-so-fancy | $PAGER
+  renames = copies
 
 [diff-so-fancy]
   markEmptyLines = false
 
-[color "diff"]
-  meta = black bold
-  frag = magenta
-  context = white
-  whitespace = yellow reverse
-  old = red
+[filter "lfs"]
+  clean = git-lfs clean -- %f
+  process = git-lfs filter-process
+  required = true
+  smudge = git-lfs smudge -- %f
+
+[gpg]
+  format = ssh
+
+[gpg "ssh"]
+  allowedSignersFile = ~/.config/git/allowedSigners
+
+[init]
+  defaultBranch = main
 
 [interactive]
   diffFilter = diff-so-fancy --patch
   singlekey = true
+
+[log]
+  abbrevCommit = true
+  graphColors = blue,yellow,cyan,magenta,green,red
+
+[pager]
+  branch = false
+  diff = diff-so-fancy | less --tabs=4 -RFX
+  tag = false
+
+[pull]
+  rebase = true
 
 [push]
   autoSetupRemote = true
   default = current
   followTags = true
 
-[pull]
-  default = current
-  rebase = true
-
 [rebase]
   autoStash = true
   missingCommitsCheck = warn
 
-[commit]
-  gpgSign = false
-
-[log]
-  abbrevCommit = true
-  graphColors = blue,yellow,cyan,magenta,green,red
-
-[color "decorate"]
-  HEAD = red
-  branch = blue
-  tag = yellow
-  remoteBranch = magenta
-
-[color "branch"]
-  current = magenta
-  local = default
-  remote = yellow
-  upstream = green
-  plain = blue
-
-[branch]
-  sort = -committerdate
+[status]
+  branch = true
+  showStash = true
+  showUntrackedFiles = all
 
 [tag]
+  gpgSign = true
   sort = -taggerdate
-
-[pager]
-  branch = false
-  tag = false
 
 # Aliases
 [url "git@github.com:theamallalgi/"] # use git clone al:dotfiles
@@ -92,3 +100,15 @@
 
 [url "git@github.com:"] # use git clone gh:torvalis/linux
   insteadOf = "gh:"
+
+[url "git@tangled.org:amallalgi.tngl.sh/"] # use git clone tg:dotfiles
+  insteadOf = "tal:"
+
+[url "git@tangled.org:"] # use git clone tn:handle/repo
+  insteadOf = "tg:"
+
+[user]
+  email = amallalgi2487@gmail.com
+  name = Amal Lalgi
+  signingkey = ~/.ssh/id_ed25519.pub
+  ; signingkey = CD6D09CCCC982BD938345D3F2C0EB18405556A1E
